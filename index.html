@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d3a">
+<title>🍵 Tiny Toon | 미니어처 요리 & 감성 선물 큐레이션</title>
+<meta name="description" content="Tiny Toon 미니어처 요리 & 감성 선물 큐레이션 상품 링크 모음">
+<style>
+  :root {
+    --bg: #fbf7ef;
+    --bg-accent: #eaf3ec;
+    --card: #ffffff;
+    --ink: #1f2b24;
+    --ink-soft: #5c6b61;
+    --green: #1f4d3a;
+    --green-soft: #e3efe6;
+    --kakao: #fee500;
+    --kakao-ink: #3c1e1e;
+    --line: #e7e1d5;
+    --shadow: 0 10px 30px rgba(31, 77, 58, .10), 0 2px 6px rgba(31, 77, 58, .06);
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 500px at 50% -120px, #dff0e4 0%, rgba(223, 240, 228, 0) 70%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg) 100%);
+    min-height: 100dvh;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  header.hero {
+    padding: calc(34px + env(safe-area-inset-top)) 4px 18px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--green);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin-bottom: 14px;
+  }
+  header.hero h1 {
+    margin: 0 0 8px;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--green);
+  }
+  header.hero p.tagline {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Disclosure */
+  .disclosure {
+    margin: 6px 0 22px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--green-soft);
+    border: 1px solid #cfe3d5;
+    color: #365445;
+    font-size: 12.5px;
+    line-height: 1.55;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .disclosure .info {
+    flex: 0 0 auto;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  /* Card list */
+  main#cards { display: flex; flex-direction: column; gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 18px 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    animation: rise .35s ease both;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--green) 0%, #7fb59a 60%, #f3d98b 100%);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 0 10px;
+  }
+  .date {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .new-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: #7a5a00;
+    background: #fff1b8;
+    padding: 4px 9px;
+    border-radius: 999px;
+    letter-spacing: .03em;
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.015em;
+    color: var(--ink);
+  }
+  .card p.subtitle {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 16px;
+    background: var(--kakao);
+    color: var(--kakao-ink);
+    font-size: 16px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(180, 150, 0, .18);
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .cta:active { transform: scale(.98); filter: brightness(.97); }
+  .cta .arrow { font-size: 14px; opacity: .7; }
+  .sub-links {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .sub-links a {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fdfbf6;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .12s ease;
+  }
+  .sub-links a:active { background: var(--green-soft); }
+  .sub-links a:hover { color: var(--green); border-color: #cfe3d5; }
+
+  /* States */
+  .state {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+    padding: 36px 12px;
+  }
+  .state.error { color: #8a4b4b; }
+
+  footer {
+    text-align: center;
+    color: #8d988f;
+    font-size: 12px;
+    padding: 28px 0 6px;
+    line-height: 1.6;
+  }
+  footer strong { color: var(--green); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="badge">🎬 MINIATURE CURATION</div>
+      <h1>🍵 Tiny Toon</h1>
+      <p class="tagline">미니어처 요리 &amp; 감성 선물 큐레이션</p>
+    </header>
+
+    <p class="disclosure" role="note">
+      <span class="info" aria-hidden="true">ℹ️</span>
+      <span>이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.</span>
+    </p>
+
+    <main id="cards" aria-live="polite">
+      <div class="state">상품을 불러오는 중…</div>
+    </main>
+
+    <footer>
+      <strong>🍵 Tiny Toon</strong> · 미니어처 요리 &amp; 감성 선물 큐레이션<br>
+      카카오 선물하기 링크는 제휴(큐레이터) 링크입니다.
+    </footer>
+  </div>
+
+<script>
+(function () {
+  var list = document.getElementById('cards');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function formatDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return iso || '';
+    return m[1] + '.' + m[2] + '.' + m[3];
+  }
+
+  function safeUrl(u) {
+    return typeof u === 'string' && /^https:\/\//i.test(u) ? u : '';
+  }
+
+  function render(items) {
+    list.innerHTML = '';
+    if (!Array.isArray(items) || items.length === 0) {
+      list.appendChild(el('div', 'state', '아직 등록된 상품이 없어요. 곧 새 상품이 올라올게요!'));
+      return;
+    }
+    var sorted = items.slice().sort(function (a, b) {
+      var da = String(a.date || '') + String(a.id || '');
+      var db = String(b.date || '') + String(b.id || '');
+      return db.localeCompare(da);
+    });
+
+    sorted.forEach(function (item, idx) {
+      if (!item || !safeUrl(item.link)) return;
+      var card = el('article', 'card');
+
+      var top = el('div', 'card-top');
+      top.appendChild(el('span', 'date', '📅 ' + formatDate(item.date)));
+      if (idx === 0) top.appendChild(el('span', 'new-tag', 'NEW'));
+      card.appendChild(top);
+
+      card.appendChild(el('h2', null, item.title || '상품'));
+      if (item.subtitle) card.appendChild(el('p', 'subtitle', item.subtitle));
+
+      var cta = el('a', 'cta');
+      cta.href = safeUrl(item.link);
+      cta.target = '_blank';
+      cta.rel = 'noopener noreferrer';
+      cta.appendChild(el('span', null, '🎁 카카오 선물하기에서 보기'));
+      cta.appendChild(el('span', 'arrow', '↗'));
+      card.appendChild(cta);
+
+      var yt = safeUrl(item.youtube);
+      var ig = safeUrl(item.instagram);
+      if (yt || ig) {
+        var subs = el('div', 'sub-links');
+        if (yt) {
+          var a1 = el('a'); a1.href = yt; a1.target = '_blank'; a1.rel = 'noopener noreferrer';
+          a1.appendChild(el('span', null, '▶ YouTube Shorts'));
+          subs.appendChild(a1);
+        }
+        if (ig) {
+          var a2 = el('a'); a2.href = ig; a2.target = '_blank'; a2.rel = 'noopener noreferrer';
+          a2.appendChild(el('span', null, '📸 Instagram Reels'));
+          subs.appendChild(a2);
+        }
+        card.appendChild(subs);
+      }
+
+      list.appendChild(card);
+    });
+
+    if (!list.children.length) {
+      list.appendChild(el('div', 'state', '아직 등록된 상품이 없어요. 곧 새 상품이 올라올게요!'));
+    }
+  }
+
+  fetch('./data.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch(function () {
+      list.innerHTML = '';
+      list.appendChild(el('div', 'state error', '상품 목록을 불러오지 못했어요. 잠시 후 다시 새로고침해 주세요.'));
+    });
+})();
+</script>
+</body>
+</html>
