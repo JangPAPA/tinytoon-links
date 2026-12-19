@@ -93,7 +93,80 @@
     line-height: 1.4;
   }
 
+  /* Search */
+  .search { margin: 0 0 14px; }
+  .search-box { position: relative; }
+  .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    line-height: 1;
+    opacity: .6;
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    padding: 14px 46px 14px 42px;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(31, 77, 58, .06);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search input::placeholder { color: #9aa69d; font-weight: 500; }
+  .search input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(31, 77, 58, .10), 0 4px 14px rgba(31, 77, 58, .08);
+  }
+  .search input::-webkit-search-cancel-button,
+  .search input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+  .search-clear {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .search-clear.show { display: inline-flex; }
+  .search-clear:active { background: #cfe3d5; }
+  .search-status {
+    display: none;
+    margin: 10px 4px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .search-status.show { display: block; }
+
   /* Card list */
+  main#cards.searching .card { animation: none; }
   main#cards { display: flex; flex-direction: column; gap: 18px; }
   .card {
     background: var(--card);
@@ -229,6 +302,17 @@
       <span>이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.</span>
     </p>
 
+    <div class="search" role="search">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="search-input" type="search" inputmode="search" enterkeyhint="search"
+               placeholder="상품 검색 (예: 삼겹살, 오설록)"
+               aria-label="상품 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기">✕</button>
+      </div>
+      <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+    </div>
+
     <main id="cards" aria-live="polite">
       <div class="state">상품을 불러오는 중…</div>
     </main>
@@ -242,6 +326,11 @@
 <script>
 (function () {
   var list = document.getElementById('cards');
+  var searchInput = document.getElementById('search-input');
+  var searchClear = document.getElementById('search-clear');
+  var searchStatus = document.getElementById('search-status');
+  var allItems = null;
+  var loadFailed = false;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -260,25 +349,75 @@
     return typeof u === 'string' && /^https:\/\//i.test(u) ? u : '';
   }
 
-  function render(items) {
+  function normalize(s) {
+    s = String(s == null ? '' : s).toLowerCase();
+    if (s.normalize) s = s.normalize('NFKC');
+    return s.replace(/\s+/g, '');
+  }
+
+  function searchText(item) {
+    var d = String(item.date || '');
+    return [item.title, item.subtitle, d, formatDate(d), d.replace(/\D/g, '')]
+      .map(normalize)
+      .join('\u0000');
+  }
+
+  function setStatus(text) {
+    searchStatus.textContent = text;
+    searchStatus.classList.toggle('show', !!text);
+  }
+
+  function render() {
+    var raw = searchInput.value;
+    var q = normalize(raw);
+    searchClear.classList.toggle('show', raw.length > 0);
+    list.classList.toggle('searching', q.length > 0);
+
+    if (loadFailed) {
+      list.innerHTML = '';
+      setStatus('');
+      list.appendChild(el('div', 'state error', '상품 목록을 불러오지 못했어요. 잠시 후 다시 새로고침해 주세요.'));
+      return;
+    }
+    if (allItems === null) return; // 아직 불러오는 중
+
     list.innerHTML = '';
-    if (!Array.isArray(items) || items.length === 0) {
+
+    if (!Array.isArray(allItems) || allItems.length === 0) {
+      setStatus('');
       list.appendChild(el('div', 'state', '아직 등록된 상품이 없어요. 곧 새 상품이 올라올게요!'));
       return;
     }
-    var sorted = items.slice().sort(function (a, b) {
+
+    var sorted = allItems.slice().sort(function (a, b) {
       var da = String(a.date || '') + String(a.id || '');
       var db = String(b.date || '') + String(b.id || '');
       return db.localeCompare(da);
     });
+    var valid = sorted.filter(function (item) { return item && safeUrl(item.link); });
+    var matches = q
+      ? valid.filter(function (item) { return searchText(item).indexOf(q) !== -1; })
+      : valid;
 
-    sorted.forEach(function (item, idx) {
-      if (!item || !safeUrl(item.link)) return;
+    if (q && matches.length > 0) setStatus('검색 결과 ' + matches.length + '개');
+    else setStatus('');
+
+    if (valid.length === 0) {
+      list.appendChild(el('div', 'state', '아직 등록된 상품이 없어요. 곧 새 상품이 올라올게요!'));
+      return;
+    }
+    if (q && matches.length === 0) {
+      list.appendChild(el('div', 'state', '일치하는 상품이 없어요.'));
+      return;
+    }
+
+    var newest = valid[0];
+    matches.forEach(function (item, idx) {
       var card = el('article', 'card');
 
       var top = el('div', 'card-top');
       top.appendChild(el('span', 'date', '📅 ' + formatDate(item.date)));
-      if (idx === 0) top.appendChild(el('span', 'new-tag', 'NEW'));
+      if (item === newest) top.appendChild(el('span', 'new-tag', 'NEW'));
       card.appendChild(top);
 
       card.appendChild(el('h2', null, item.title || '상품'));
@@ -312,18 +451,19 @@
       list.appendChild(card);
     });
 
-    if (!list.children.length) {
-      list.appendChild(el('div', 'state', '아직 등록된 상품이 없어요. 곧 새 상품이 올라올게요!'));
-    }
   }
+
+  searchInput.addEventListener('input', render);
+  searchClear.addEventListener('click', function () {
+    searchInput.value = '';
+    render();
+    searchInput.focus();
+  });
 
   fetch('./data.json', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(render)
-    .catch(function () {
-      list.innerHTML = '';
-      list.appendChild(el('div', 'state error', '상품 목록을 불러오지 못했어요. 잠시 후 다시 새로고침해 주세요.'));
-    });
+    .then(function (data) { allItems = data; render(); })
+    .catch(function () { loadFailed = true; render(); });
 })();
 </script>
 </body>
