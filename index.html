@@ -196,6 +196,25 @@
     gap: 8px;
     margin: 4px 0 10px;
   }
+  .card-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .no-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: #fff;
+    background: var(--green);
+    padding: 4px 11px;
+    border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(31, 77, 58, .18);
+  }
   .date {
     display: inline-flex;
     align-items: center;
@@ -306,7 +325,7 @@
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">🔍</span>
         <input id="search-input" type="search" inputmode="search" enterkeyhint="search"
-               placeholder="상품 검색 (예: 삼겹살, 오설록)"
+               placeholder="상품명 또는 번호(예: 02, 삼겹살) 검색"
                aria-label="상품 검색" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기">✕</button>
       </div>
@@ -357,9 +376,28 @@
 
   function searchText(item) {
     var d = String(item.date || '');
-    return [item.title, item.subtitle, d, formatDate(d), d.replace(/\D/g, '')]
+    var no = String(item.no == null ? '' : item.no);
+    return [item.title, item.subtitle, d, formatDate(d), d.replace(/\D/g, ''),
+            no, 'no.' + no, '#' + no]
       .map(normalize)
       .join('\u0000');
+  }
+
+  function noKey(v) {
+    var d = String(v == null ? '' : v).replace(/[^0-9]/g, '');
+    return d ? String(parseInt(d, 10)) : '';
+  }
+
+  function parseNoQuery(raw) {
+    var s = normalize(raw);
+    for (var i = 0; i < 3; i++) {
+      var next = s.replace(/^(?:제품번호|번호|number|num\.?|no\.?|#+)/, '');
+      if (next === s) break;
+      s = next;
+    }
+    s = s.replace(/번$/, '');
+    if (!/^\d{1,3}$/.test(s)) return '';
+    return noKey(s);
   }
 
   function setStatus(text) {
@@ -395,9 +433,15 @@
       return db.localeCompare(da);
     });
     var valid = sorted.filter(function (item) { return item && safeUrl(item.link); });
-    var matches = q
-      ? valid.filter(function (item) { return searchText(item).indexOf(q) !== -1; })
-      : valid;
+    var noQuery = parseNoQuery(raw);
+    var matches;
+    if (noQuery) {
+      matches = valid.filter(function (item) { return noKey(item.no) === noQuery; });
+    } else if (q) {
+      matches = valid.filter(function (item) { return searchText(item).indexOf(q) !== -1; });
+    } else {
+      matches = valid;
+    }
 
     if (q && matches.length > 0) setStatus('검색 결과 ' + matches.length + '개');
     else setStatus('');
@@ -416,7 +460,10 @@
       var card = el('article', 'card');
 
       var top = el('div', 'card-top');
-      top.appendChild(el('span', 'date', '📅 ' + formatDate(item.date)));
+      var tags = el('div', 'card-tags');
+      if (item.no != null && String(item.no) !== '') tags.appendChild(el('span', 'no-tag', 'No.' + item.no));
+      tags.appendChild(el('span', 'date', '📅 ' + formatDate(item.date)));
+      top.appendChild(tags);
       if (item === newest) top.appendChild(el('span', 'new-tag', 'NEW'));
       card.appendChild(top);
 
